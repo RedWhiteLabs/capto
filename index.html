@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capto: Windows için ekran görüntüsü ve ekran kaydı</title>
+<meta name="description" content="PrtScn'e bas, alanı seç, bitti. Capto ekran görüntüsü alır, ekranı videoya kaydeder, görüntüdeki yazıyı kopyalar. Windows için ücretsiz, Türkçe.">
+<meta property="og:title" content="Capto">
+<meta property="og:description" content="PrtScn'e bas, alanı seç, bitti. Windows için ücretsiz ekran görüntüsü ve ekran kaydı.">
+<meta property="og:image" content="https://redwhite0.github.io/capto/img/galeri.webp">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<style>
+  :root { --paper: #e9edf2; --ink: #1c2430; --soft: #55606f; --line: #cdd5de; --coral: #e5653f; --coral-dk: #b7421f; --night: #16222e; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.55 "Familjen Grotesk", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  a { color: var(--coral-dk); }
+  :focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -.022em; line-height: 1.08; text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(30px, 4.2vw, 46px); }
+  h3 { font-size: 21px; letter-spacing: -.01em; line-height: 1.25; }
+  p { margin: 0; }
+  kbd { font: 600 .82em/1 "Familjen Grotesk", "Segoe UI", sans-serif; display: inline-block; padding: .42em .6em .46em; border-radius: 6px; background: #fff; border: 1px solid var(--line); border-bottom-width: 3px; color: var(--ink); white-space: nowrap; }
+  .btn { display: inline-block; padding: 15px 24px 16px; border-radius: 10px; background: var(--coral); color: #1d0c05; font-weight: 700; text-decoration: none; }
+  .btn:hover { background: #f07a55; }
+
+  /* Açılış: karartılmış masaüstü, seçilen alan aydınlık */
+  .desk { position: relative; height: min(820px, 100svh); min-height: 600px; overflow: hidden; background: var(--night); user-select: none; touch-action: pan-y; cursor: crosshair; }
+  .desk .pic { position: absolute; inset: 0; background: url(img/masaustu.webp) center 60% / cover; }
+  .dim { position: absolute; inset: 0; background: rgba(10, 20, 30, .66); }
+  .sel { position: absolute; outline: 2px solid #ff9b7d; overflow: hidden; pointer-events: none; }
+  .sel .pic { inset: auto; }
+  .grip { position: absolute; width: 11px; height: 11px; margin: -6px; border-radius: 50%; background: #fff; border: 2px solid var(--coral); pointer-events: none; }
+  .size, .bar { position: absolute; border-radius: 8px; background: #1b1c21; color: #f1f1f3; font-size: 14px; pointer-events: none; white-space: nowrap; }
+  .size { padding: 5px 10px 6px; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; gap: 4px; padding: 6px; }
+  .bar span { padding: 6px 11px 7px; border-radius: 6px; }
+  .bar span:last-child { background: var(--coral); color: #1d0c05; font-weight: 700; }
+  .intro { position: absolute; left: max(24px, (100% - 1120px) / 2); top: clamp(88px, 17vh, 150px); max-width: 520px; color: #fff; pointer-events: none; }
+  .intro h1 { font-size: clamp(44px, 6.6vw, 82px); letter-spacing: -.035em; line-height: .98; }
+  .intro p { margin: 22px 0 28px; font-size: 20px; line-height: 1.45; color: #dbe4ec; max-width: 30em; }
+  .intro .btn, .brand a { pointer-events: auto; cursor: pointer; }
+  .intro small { display: block; margin-top: 14px; font-size: 15px; color: #b9c7d3; }
+  .brand { position: absolute; inset: 22px max(24px, (100% - 1120px) / 2) auto; display: flex; align-items: center; gap: 11px; color: #fff; font-weight: 700; font-size: 20px; pointer-events: none; }
+  .brand img { width: 34px; height: 34px; }
+  .brand a { margin-left: auto; color: #fff; font-weight: 500; font-size: 17px; }
+  .try { position: absolute; bottom: 22px; right: max(24px, (100% - 1120px) / 2); color: #dbe4ec; font-size: 16px; pointer-events: none; }
+
+  /* Üç tuş */
+  .keys { padding: 92px 0 84px; }
+  .keys dl { margin: 44px 0 0; }
+  .keys dl > div { display: grid; grid-template-columns: 270px 1fr; gap: 12px 40px; padding: 26px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .keys dt { font-size: 21px; }
+  .keys dd { margin: 0; color: var(--soft); max-width: 60ch; }
+  .keys dd b { display: block; color: var(--ink); font-size: 21px; font-weight: 600; margin-bottom: 4px; }
+
+  .shot { background: var(--night); color: #dbe4ec; padding: 88px 0 0; overflow: hidden; }
+  .shot .wrap { display: grid; gap: 48px; }
+  .shot h2 { color: #fff; }
+  .shot p { margin-top: 16px; max-width: 56ch; }
+  .shot img { width: 100%; height: auto; display: block; border-radius: 14px 14px 0 0; }
+
+  .more { padding: 92px 0; }
+  .more ul { list-style: none; margin: 40px 0 0; padding: 0; columns: 2; column-gap: 64px; }
+  .more li { break-inside: avoid; padding-bottom: 30px; color: var(--soft); }
+  .more h3 { color: var(--ink); margin-bottom: 5px; }
+
+  .get { background: var(--coral); color: #220e06; padding: 80px 0; }
+  .get .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: start; }
+  .get .btn { background: #220e06; color: #fff; margin-top: 28px; }
+  .get .btn:hover { background: #3a1a0d; }
+  .get ol { margin: 0; padding-left: 1.3em; display: grid; gap: 16px; }
+  .get small { display: block; margin-top: 12px; font-size: 16px; }
+  .get :focus-visible { outline-color: #220e06; }
+  footer { padding: 36px 0 48px; color: var(--soft); font-size: 16px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 30px; }
+  footer p { flex: 1 1 420px; max-width: 70ch; }
+
+  @media (max-width: 760px) {
+    .keys dl > div { grid-template-columns: 1fr; }
+    .more ul { columns: 1; }
+    .get .wrap { grid-template-columns: 1fr; }
+    .try { display: none; }
+    .intro { right: 24px; top: 88px; }
+    .intro p { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="desk" id="desk">
+  <div class="pic"></div><div class="dim"></div>
+  <div class="sel" id="sel"><div class="pic" id="lit"></div></div>
+  <i class="grip"></i><i class="grip"></i><i class="grip"></i><i class="grip"></i>
+  <div class="size" id="size"></div>
+  <div class="bar" id="bar" aria-hidden="true"><span>Çiz</span><span>Metni al</span><span>Kaydet</span><span>Kopyala</span></div>
+  <div class="brand"><img src="img/icon.png" alt="">Capto <a href="#indir">İndir</a></div>
+  <div class="intro">
+    <h1>Bas, seç, yapıştır.</h1>
+    <p>Capto, PrtScn tuşunu işe yarar hale getirir: ekranın istediğin parçasını alır, videoya kaydeder, içindeki yazıyı kopyalar.</p>
+    <a class="btn" href="https://github.com/redwhite0/capto/releases/latest/download/CaptoSetup.exe">Windows için indir</a>
+    <small>Ücretsiz, 7 MB. Windows 10 ve 11.</small>
+  </div>
+  <p class="try">Bu ekranda da dene: fareyle bir alan sürükle.</p>
+</header>
+
+<main>
+  <section class="keys"><div class="wrap">
+    <h2>Üç tuş, gerisini düşünme</h2>
+    <dl>
+      <div><dt><kbd>PrtScn</kbd></dt><dd><b>Ekranın bir parçasını al</b>Alanı sürükle ya da bir pencereye tıkla. Üstüne ok, yazı, kutu çiz; gizli kalması gereken yeri bulanıklaştır. Kopyala de, istediğin yere yapıştır.</dd></div>
+      <div><dt><kbd>Shift</kbd> <kbd>PrtScn</kbd></dt><dd><b>Ekranı videoya kaydet</b>Bilgisayarın sesi ve istersen mikrofonunla birlikte. Bir daha basınca durur. Kaydı kırpabilir, küçültebilir, GIF yapabilirsin.</dd></div>
+      <div><dt><kbd>Ctrl</kbd> <kbd>PrtScn</kbd></dt><dd><b>Bütün ekranı al</b>İki ekranın varsa yalnızca farenin olduğunu ya da ikisini birden. Hepsinin tuşunu Ayarlar'dan değiştirebilirsin.</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="shot"><div class="wrap">
+    <div><h2>Geçen haftaki görüntüyü, içindeki yazıyla bul</h2>
+      <p>Aldığın her şey gün gün galeride durur. Capto görüntülerdeki yazıları okur; dosya adını hatırlamasan da içinde geçen bir kelimeyi yazman yeter.</p></div>
+    <img src="img/galeri.webp" width="1920" height="1200" alt="Capto galerisi: bugün ve dün alınan ekran görüntüleri küçük resimler halinde" loading="lazy">
+  </div></section>
+
+  <section class="more"><div class="wrap">
+    <h2>Küçük ama işe yarayan şeyler</h2>
+    <ul>
+      <li><h3>Piksel piksel seçim</h3>İmlecin yanındaki büyüteç tam sınırı gösterir. C tuşu o noktanın renk kodunu kopyalar.</li>
+      <li><h3>Yazıyı kopyalar</h3>Fotoğraftaki, videodaki, seçilemeyen penceredeki yazıyı metin olarak alır.</li>
+      <li><h3>Yoluna çıkmaz</h3>Bilgisayarla birlikte sessizce açılır, saatin yanında bekler.</li>
+      <li><h3>Görüntülerin sende kalır</h3>Hiçbir şey internete yüklenmez, hesap açman gerekmez. Yazı okuma da bilgisayarında yapılır.</li>
+      <li><h3>Kendini güncel tutar</h3>Yeni sürüm çıkınca haber verir, sen onaylarsan kurar. İmzası tutmayan dosyayı kurmaz.</li>
+      <li><h3>Rengini sen seç</h3>Beş zemin, yedi vurgu rengi. Açık tema da var.</li>
+    </ul>
+  </div></section>
+
+  <section class="get" id="indir"><div class="wrap">
+    <div><h2>Capto'yu kur</h2>
+      <a class="btn" href="https://github.com/redwhite0/capto/releases/latest/download/CaptoSetup.exe">CaptoSetup.exe'yi indir</a>
+      <small><a href="https://github.com/redwhite0/capto/releases" style="color:inherit">Yenilikler ve eski sürümler</a></small></div>
+    <ol>
+      <li>İndirdiğin CaptoSetup.exe'yi aç. Yönetici izni istemez.</li>
+      <li>Windows "bilgisayarınızı korudu" derse <b>Ek bilgi</b>'ye, sonra <b>Yine de çalıştır</b>'a bas. Programın dijital sertifikası olmadığı için çıkar.</li>
+      <li>Kur de. PrtScn'e bastığında artık Capto açılır; kaldırırsan tuş Windows'a geri döner.</li>
+    </ol>
+  </div></section>
+</main>
+<footer><div class="wrap"><p>Capto yalnızca güncelleme denetlerken internete bağlanır: GitHub'a "yeni sürüm var mı" diye sorar, hakkında bilgi göndermez. Ayarlar'dan kapatabilirsin.</p><a href="https://redwhite0.github.io/lenso/">Fotoğraf ve video görüntüleyici: Lenso</a></div></footer>
+
+<script>
+// Gerçek seçim: karartmanın altındaki aynı resim, seçilen alanda aydınlık gösterilir
+const $ = id => document.getElementById(id), desk = $('desk'), sel = $('sel'), lit = $('lit'), grips = [...document.querySelectorAll('.grip')];
+let r, from = null, touched = false;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function home() {
+  const W = desk.clientWidth, H = desk.clientHeight;
+  return W > 900 ? { x: W * .56, y: H * .24, w: Math.min(W * .34, 620), h: H * .44 } : { x: 24, y: H - 190, w: W - 48, h: 110 };
+}
+function draw() {
+  const W = desk.clientWidth, H = desk.clientHeight;
+  Object.assign(sel.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  Object.assign(lit.style, { left: -r.x + 'px', top: -r.y + 'px', width: W + 'px', height: H + 'px' });
+  [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b], i) => { grips[i].style.left = r.x + r.w * a + 'px'; grips[i].style.top = r.y + r.h * b + 'px'; });
+  const d = devicePixelRatio || 1, s = $('size'), bar = $('bar');
+  s.textContent = `${Math.round(r.w * d)} × ${Math.round(r.h * d)}`;
+  s.style.left = r.x + 'px'; s.style.top = (r.y > 40 ? r.y - 38 : r.y + 8) + 'px';
+  bar.style.visibility = from ? 'hidden' : '';
+  bar.style.left = clamp(r.x + r.w - bar.offsetWidth, 8, W - bar.offsetWidth - 8) + 'px';
+  bar.style.top = (r.y + r.h + 58 < H ? r.y + r.h + 12 : r.y + r.h - 58) + 'px';
+}
+const at = e => { const b = desk.getBoundingClientRect(); return { x: clamp(e.clientX - b.left, 0, b.width), y: clamp(e.clientY - b.top, 0, b.height) }; };
+desk.addEventListener('pointerdown', e => {
+  if (e.button || e.pointerType === 'touch' || e.target.closest('a')) return;
+  from = at(e); touched = true; desk.setPointerCapture(e.pointerId); e.preventDefault();
+});
+desk.addEventListener('pointermove', e => {
+  if (!from) return;
+  const p = at(e); r = { x: Math.min(from.x, p.x), y: Math.min(from.y, p.y), w: Math.abs(p.x - from.x), h: Math.abs(p.y - from.y) }; draw();
+});
+desk.addEventListener('pointerup', () => { if (!from) return; from = null; if (r.w < 24 || r.h < 24) r = home(); draw(); });
+addEventListener('resize', () => { r = touched && r.x + r.w < desk.clientWidth && r.y + r.h < desk.clientHeight ? r : home(); draw(); });
+r = home(); draw();
+</script>
+</body>
+</html>
