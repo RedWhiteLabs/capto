@@ -1,0 +1,29 @@
+name: Hata bildir
+description: Capto beklediğin gibi çalışmadıysa
+labels: [bug]
+body:
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu?
+      description: Ne yaptığını, ne beklediğini ve ne olduğunu yaz. Ekran görüntüsünü buraya sürükleyebilirsin.
+      placeholder: Shift + PrtScn ile kayda başladım, durdurunca video galeride görünmedi.
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: Capto sürümü
+      placeholder: 1.4.1
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Yazdıkların ve eklediğin görüntüler herkese açıktır. Kişisel bilgi varsa önce kapat.
