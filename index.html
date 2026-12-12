@@ -172,7 +172,7 @@ function draw() {
 const at = e => { const b = desk.getBoundingClientRect(); return { x: clamp(e.clientX - b.left, 0, b.width), y: clamp(e.clientY - b.top, 0, b.height) }; };
 desk.addEventListener('pointerdown', e => {
   if (e.button || e.pointerType === 'touch' || e.target.closest('a')) return;
-  from = at(e); touched = true; desk.setPointerCapture(e.pointerId); e.preventDefault();
+  from = at(e); touched = true; document.querySelector('.try').hidden = true; desk.setPointerCapture(e.pointerId); e.preventDefault();
 });
 desk.addEventListener('pointermove', e => {
   if (!from) return;
